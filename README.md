@@ -1,8 +1,9 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="PASE logo" width="460"/>
-
-### Multi-objective harness optimization for LLM agents
+<h1>
+  <img src="assets/icon.svg" alt="PASE" width="56" align="absmiddle"/>
+  PASE: Pareto-Aware Skill-guided Evolution for Multi-Objective Harness Optimization
+</h1>
 
 <p>
   <a href="#citation"><img src="https://img.shields.io/badge/Paper-coming%20soon-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="Paper"/></a>
@@ -12,13 +13,18 @@
   <img src="https://img.shields.io/badge/License-TBD-lightgrey?style=flat-square" alt="License"/>
 </p>
 
-[📄 Paper](#citation) · [🚀 Quick start](#quick-start) · [🧪 Benchmarks](#benchmarks) · [🗂️ Repository layout](#repository-layout)
+[📄 Paper](#citation) · [📊 Results](#results) · [🚀 Quick start](#quick-start) · [🧪 Benchmarks](#benchmarks) · [🗂️ Repository layout](#repository-layout)
 
 </div>
 
 ---
 
 The performance of an LLM agent depends heavily on its **harness**, the code around the model that manages context, mediates tool calls and their results, and decides when to stop. A good harness must balance competing objectives such as **utility**, **safety**, and **execution cost** (tokens and tool calls).
+
+<p align="center">
+  <img src="assets/method.png" alt="Overview of PASE" width="100%"/>
+  <br/><em>Overview of PASE: Pareto-guided search selects base harnesses and target objectives each round, and the evolving Harness Skill turns past evaluations into reusable design knowledge.</em>
+</p>
 
 **PASE** optimizes executable harnesses for a fixed model with two components:
 
@@ -33,6 +39,44 @@ All methods in this repository share the same initial harnesses and the same **t
 - Supports 3–4 objectives per benchmark: safety, utility, token cost, tool-call cost.
 - Includes baselines under the same budget: **Meta-Harness**, **EvoSafe**, **Independent Best-of-N**, and the hand-designed **Base Harness**.
 - Strict protocol: search on the search split, filter on validation, test the frozen frontier once on held-out data.
+
+<a id="results"></a>
+
+## 📊 Results
+
+We evaluate on **AgentDyn**, **DTAP** (Finance, Telecom, OS-Filesystem), **Terminal-Bench 2.0**, and **SWE-bench Verified** with five backbone models (Qwen3.5-9B, Qwen3.8-27B, DeepSeek-V4.1-Flash, Gemini-3.8-Flash, Gemini-4-Argon). All methods use the same total token budget.
+
+**Overall score of the best harness** (L2 norm of normalized objectives, ↑; mean over the five models):
+
+| Method | AgentDyn | DTAP (avg.) | TB2 | SWE-bench |
+|---|:---:|:---:|:---:|:---:|
+| Base Harness | 1.40 | 1.36 | 0.97 | 0.87 |
+| Independent Best-of-N | 1.43 | 1.51 | 1.26 | 1.33 |
+| Meta-Harness | 1.47 | 1.53 | 1.20 | 1.33 |
+| EvoSafe | 1.46 | 1.43 | 1.05 | 1.07 |
+| **PASE (ours)** | **1.54** | **1.60** | **1.35** | **1.37** |
+
+**Test hypervolume of the whole frontier** (↑; mean over the five models):
+
+| Method | AgentDyn | DTAP (avg.) | TB2 | SWE-bench |
+|---|:---:|:---:|:---:|:---:|
+| Base Harness | 0.09 | 0.11 | 0.12 | 0.10 |
+| Independent Best-of-N | 0.13 | 0.23 | 0.34 | 0.43 |
+| Meta-Harness | 0.12 | 0.26 | 0.29 | 0.41 |
+| EvoSafe | 0.12 | 0.17 | 0.23 | 0.21 |
+| **PASE (ours)** | **0.20** | **0.35** | **0.43** | **0.46** |
+
+<p align="center">
+  <img src="assets/pareto_frontiers.png" alt="Test-set Pareto frontiers" width="100%"/>
+  <br/><em>Test-set Pareto frontiers (utility vs. mean tokens per task; upper right is better) on selected settings.</em>
+</p>
+
+<p align="center">
+  <img src="assets/case_evolution_2x.png" alt="Search dynamics on AgentDyn" width="100%"/>
+  <br/><em>Search dynamics on AgentDyn with Qwen3.5-9B: PASE's frontier after each round (a, b) and search-set hypervolume (c).</em>
+</p>
+
+PASE's harnesses also transfer across coding benchmarks without further search, and its advantage holds when the proposer model or the optimized agent harness is replaced. See the paper for per-model tables, ablations, and analysis.
 
 <a id="repository-layout"></a>
 

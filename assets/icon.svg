@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="560" height="160" viewBox="0 0 560 160">
-  <defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+<defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#7c5cff"/>
       <stop offset="100%" stop-color="#1fb5a8"/>
     </linearGradient>
   </defs>
-  <!-- icon: a Pareto frontier with evolving harnesses -->
+<!-- icon: a Pareto frontier with evolving harnesses -->
   <rect x="8" y="8" width="144" height="144" rx="32" fill="url(#g)"/>
   <path d="M38 118 L38 40 M38 118 L122 118" stroke="#ffffff" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round"/>
   <path d="M50 48 C 62 82, 84 100, 116 106" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 11"/>
@@ -15,7 +15,4 @@
   <circle cx="116" cy="106" r="8" fill="#ffffff"/>
   <circle cx="64" cy="58" r="5" fill="#ffffff" fill-opacity="0.45"/>
   <circle cx="98" cy="84" r="5" fill="#ffffff" fill-opacity="0.45"/>
-  <!-- wordmark -->
-  <text x="180" y="96" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="76" font-weight="800" fill="url(#g)" letter-spacing="2">PASE</text>
-  <text x="182" y="128" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="17" font-weight="500" fill="#8a8f98" letter-spacing="0.6">Pareto-Aware Skill-guided Evolution</text>
-</svg>
+  </svg>
