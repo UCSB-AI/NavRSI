@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+"/>
   <img src="https://img.shields.io/badge/Benchmarks-AgentDyn%20%7C%20DTAP%20%7C%20TB2%20%7C%20SWE--bench-7c5cff?style=flat-square" alt="Benchmarks"/>
   <img src="https://img.shields.io/badge/Objectives-safety%20%C2%B7%20utility%20%C2%B7%20cost-1fb5a8?style=flat-square" alt="Objectives"/>
-  <img src="https://img.shields.io/badge/License-TBD-lightgrey?style=flat-square" alt="License"/>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT"/></a>
 </p>
 
 [📄 Paper](#citation) · [📊 Results](#results) · [🚀 Quick start](#quick-start) · [🧪 Benchmarks](#benchmarks) · [🗂️ Repository layout](#repository-layout)
@@ -170,15 +170,6 @@ Benchmark code and data are **not** bundled. Clone or install them separately an
 
 Preparation and calibration scripts for each benchmark are under `experiments/`.
 
-## ✅ Tests
-
-```bash
-python -m unittest discover -s safety_harness/tests
-python -m unittest discover -s utility_harness/tests
-```
-
-Tests are offline (scripted models, temporary directories). A few tests are skipped or fail unless a benchmark checkout (e.g. AgentDyn) is available locally.
-
 <a id="citation"></a>
 
 ## 📚 Citation
@@ -194,4 +185,4 @@ Tests are offline (scripted models, temporary directories). A few tests are skip
 
 ## 📄 License
 
-TBD.
+This project is released under the [MIT License](LICENSE).
