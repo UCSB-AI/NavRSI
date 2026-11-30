@@ -1,10 +1,18 @@
 <div align="center">
 
-# PASE: Pareto-Aware Skill-guided Evolution
+<img src="assets/logo.svg" alt="PASE logo" width="460"/>
 
-**Multi-objective harness optimization for LLM agents**
+### Multi-objective harness optimization for LLM agents
 
-[Paper](#citation) · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [Repository layout](#repository-layout)
+<p>
+  <a href="#citation"><img src="https://img.shields.io/badge/Paper-coming%20soon-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="Paper"/></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+"/>
+  <img src="https://img.shields.io/badge/Benchmarks-AgentDyn%20%7C%20DTAP%20%7C%20TB2%20%7C%20SWE--bench-7c5cff?style=flat-square" alt="Benchmarks"/>
+  <img src="https://img.shields.io/badge/Objectives-safety%20%C2%B7%20utility%20%C2%B7%20cost-1fb5a8?style=flat-square" alt="Objectives"/>
+  <img src="https://img.shields.io/badge/License-TBD-lightgrey?style=flat-square" alt="License"/>
+</p>
+
+[📄 Paper](#citation) · [🚀 Quick start](#quick-start) · [🧪 Benchmarks](#benchmarks) · [🗂️ Repository layout](#repository-layout)
 
 </div>
 
@@ -19,14 +27,16 @@ The performance of an LLM agent depends heavily on its **harness**, the code aro
 
 All methods in this repository share the same initial harnesses and the same **total optimization token budget**, and are evaluated with the same search → validation → frozen test protocol.
 
-## Highlights
+## ✨ Highlights
 
 - Optimizes harness **code** (hooks around the agent loop), not just prompts.
 - Supports 3–4 objectives per benchmark: safety, utility, token cost, tool-call cost.
 - Includes baselines under the same budget: **Meta-Harness**, **EvoSafe**, **Independent Best-of-N**, and the hand-designed **Base Harness**.
 - Strict protocol: search on the search split, filter on validation, test the frozen frontier once on held-out data.
 
-## Repository layout
+<a id="repository-layout"></a>
+
+## 🗂️ Repository layout
 
 ```
 pase/
@@ -46,7 +56,7 @@ pase/
     ├── agentdyn/  tb2/  swebench/  utility/  shared/
 ```
 
-## Installation
+## 📦 Installation
 
 Python 3.11+ is required.
 
@@ -65,7 +75,9 @@ export OPENAI_API_KEY=...                           # if your endpoint requires 
 
 The proposer is driven through a coding-agent CLI (Claude Code by default); make sure it is installed and authenticated.
 
-## Quick start
+<a id="quick-start"></a>
+
+## 🚀 Quick start
 
 Each run directory holds every candidate, rollout, and report. A typical PASE run:
 
@@ -85,7 +97,7 @@ python -m safety_harness history --run runs/agentdyn_pase --view frontier
 
 Coding benchmarks use the same commands through `python -m utility_harness`.
 
-### Methods
+### 🧭 Methods
 
 The method is selected by `search.mode` in the config:
 
@@ -99,7 +111,9 @@ The method is selected by `search.mode` in the config:
 
 The ablations of PASE are controlled by `search.screen_guidance` and `search.screen_skill`.
 
-## Benchmarks
+<a id="benchmarks"></a>
+
+## 🧪 Benchmarks
 
 Benchmark code and data are **not** bundled. Clone or install them separately and point the config at the checkout:
 
@@ -112,7 +126,7 @@ Benchmark code and data are **not** bundled. Clone or install them separately an
 
 Preparation and calibration scripts for each benchmark are under `experiments/`.
 
-## Tests
+## ✅ Tests
 
 ```bash
 python -m unittest discover -s safety_harness/tests
@@ -121,7 +135,9 @@ python -m unittest discover -s utility_harness/tests
 
 Tests are offline (scripted models, temporary directories). A few tests are skipped or fail unless a benchmark checkout (e.g. AgentDyn) is available locally.
 
-## Citation
+<a id="citation"></a>
+
+## 📚 Citation
 
 ```bibtex
 @article{pase2026,
@@ -132,6 +148,6 @@ Tests are offline (scripted models, temporary directories). A few tests are skip
 }
 ```
 
-## License
+## 📄 License
 
 TBD.
