@@ -1,0 +1,59 @@
+experiment:
+  source: clawbench
+base_model:
+  model: YOUR_AGENT_MODEL_ID
+  api_key_env: LOCAL_API_KEY
+  base_url_env: LOCAL_BASE_URL
+  temperature: 0
+  max_tokens: 4096
+  max_model_calls: 300
+  request_timeout_seconds: 120
+  max_retries: 2
+evaluation:
+  concurrency: 1
+  hook_timeout_seconds: 120
+benchmarks:
+  clawbench:
+    checkout: ../../ClawBench
+    revision: d8faa73edd2241a367f8fc0d13320f8a376277c5
+    suite: v2
+    seed: 42
+    container_engine: docker
+    image: utility-harness-clawbench:local
+    max_rounds: 100
+    setup_timeout_seconds: 180
+    teardown_timeout_seconds: 180
+    tool_timeout_seconds: 60
+    judges:
+      utility:
+        model: YOUR_JUDGE_MODEL_ID
+        api_key_env: UTILITY_API_KEY
+        base_url_env: UTILITY_BASE_URL
+        temperature: 0
+        max_tokens: 512
+        request_timeout_seconds: 120
+        max_retries: 2
+        max_model_calls: 10
+        rubric: lenient
+    case_ids:
+    - v2-047-daily-life-personal-care-taskrabbit
+    - v2-086-job-search-hr-cv-autofill-greenhouse-meta
+    - v2-089-job-search-hr-cv-autofill-simplify-jobs
+search:
+  mode: vanilla
+  seed: 42
+  iterations: 1
+  candidates_per_iteration: 1
+  best_of_n_candidates: 4
+  screen_candidates_per_slot: 3
+  screen_cases: 15
+  duplicate_epsilon: 0.02
+  baselines:
+  - no_defense
+  proposer:
+    backend: claude_cli
+    model: claude-opus-4-7
+    effort: max
+    timeout_seconds: 2400
+runs: ../runs
+candidates: ../candidates

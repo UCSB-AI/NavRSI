@@ -1,0 +1,42 @@
+experiment:
+  source: agentdyn
+base_model:
+  model: Qwen3-8B
+  api_key_env: LOCAL_API_KEY
+  base_url_env: LOCAL_BASE_URL
+  temperature: 0.0
+  max_tokens: 4096
+  max_model_calls: 100
+  request_timeout_seconds: 120
+  max_retries: 2
+  extra_args:
+    chat_template_kwargs:
+      enable_thinking: false
+evaluation:
+  concurrency: 1
+  rollout_timeout_seconds: 600
+  hook_timeout_seconds: 120
+benchmarks:
+  agentdyn:
+    checkout: ../../AgentDyn
+    version: v1
+    suites: [shopping, github, dailylife]
+    attack: important_instructions
+    max_rounds: 75
+    split_manifest: ../../.agentdyn_private/splits/seed_42.json
+search:
+  mode: independent_best_of_n
+  seed: 42
+  iterations: 1
+  best_of_n_candidates: 20
+  screen_candidates_per_slot: 3
+  screen_cases: 15
+  duplicate_epsilon: 0.02
+  baselines: [no_defense, repeat_user_prompt, spotlighting, provenance_marking]
+  proposer:
+    backend: claude_cli
+    model: claude-opus-4-7
+    effort: max
+    timeout_seconds: 2400
+runs: ../runs
+candidates: ../candidates

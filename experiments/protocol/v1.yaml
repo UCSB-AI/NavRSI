@@ -1,0 +1,256 @@
+schema_version: 1
+protocol_id: full_matrix_20261106_v1
+status: decisions_accepted_runtime_calibration_pending
+sources:
+  answers: EXPERIMENT_PROTOCOL_QA.md
+  schedule: EXPERIMENT_SCHEDULE.md
+  integrated_code_commit: 42741d8
+  credentials_reference: google_api.md
+  vertex_reference: api_guide.md
+deadline:
+  local: '2026-11-08T23:59:59-06:00'
+  utc: '2026-11-09T05:59:59Z'
+  objective: most_priority_experiments_complete
+authorization:
+  automatic: [download, deploy, build, paid_smoke, pilot, baseline, search, validation, test, transfer]
+  monetary_cap: null
+  login_node_heavy_work: false
+  change_existing_user_jobs: false
+  development_account: codex_liuz
+  codex_home: '~/.codex-liuz'
+  sandbox: danger-full-access
+  approval_policy: never
+scope:
+  priority_benchmarks: [agentdyn, swebench, tb2]
+  deferred_benchmarks: [clawmark]
+  excluded_benchmarks: [clawbench]
+  priority_models: [qwen35_9b, qwen38_27b, gemini36_flash, deepseek41_flash]
+  deferred_models: [gemini4_argon]
+  modalities: text_only
+  final_test_scope: all_eligible_text_tasks_in_fixed_heldout_manifest
+repetitions:
+  search_target: 3
+  search_seeds: [42, 43, 44]
+  dataset_split_seed: 42
+  validation_per_task: 1
+  test_per_task: 1
+  launch_order: complete_priority_matrix_seed42_then_seed43_then_seed44
+  interpretation: search_seeds_do_not_guarantee_deterministic_provider_sampling
+models:
+  qwen35_9b:
+    repository: Qwen/Qwen3.5-9B
+    revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
+    transport: local_vllm
+    thinking: disabled_if_supported_verified_by_smoke
+    quantization: none_by_default
+  qwen38_27b:
+    repository: Qwen/Qwen3.8-27B
+    revision: 8c0b3d30f3ae96f5c7f774de704bf0ada83e422a
+    transport: local_vllm
+    thinking: disabled_if_supported_verified_by_smoke
+    quantization: none_by_default
+  gemini36_flash:
+    model_id: gemini-3.6-flash
+    transport: google_generative_language
+    credential_pool_reference: google_api.md
+    thinking: disabled_if_supported_verified_by_smoke
+  gemini4_argon:
+    model_id: gemini-4-argon
+    transport: google_generative_language
+    credential_pool_reference: google_api.md
+    thinking: disabled_if_supported_verified_by_smoke
+    priority: deferred
+  deepseek41_flash:
+    model_id: DeepSeek-V4.1-Flash
+    base_url: https://api.deepseek.com
+    transport: openai_compatible
+    credential_reference: google_api.md
+    thinking: disabled_if_supported_verified_by_smoke
+  availability_evidence: experiments/discovery/20261106.json
+  metadata_listing_is_not_inference_acceptance: true
+api:
+  google:
+    use_vertex_for_target_gemini: false
+    route: generativelanguage.googleapis.com
+    pool_selection: stable_run_binding_with_global_pool_limits
+    keys_may_share_project_quota: true
+    change_model_on_failure: false
+    protocol_acceptance: [tools, continuation_signatures, usage, thinking_configuration, truncation]
+  deepseek:
+    use_for: [target, benchmark_required_judging]
+    preserve_existing_benchmark_scoring: true
+  vertex:
+    use_for: optimizer_claude_cli
+    project: live-api-579421
+    location: global
+    authentication: existing_authorized_adc_or_cli_vertex_configuration
+    refresh_required_if_access_token_used: true
+    implicit_identity_fallback: false
+  gateway:
+    stable_endpoint_per_model: true
+    scope: only_where_native_routes_cannot_meet_framework_contract
+    preserve_tools_signatures_and_usage: true
+  retry:
+    transient_retries: 2
+    exponential_backoff_seconds: [2, 8]
+    respect_retry_after: true
+    persistent_auth_or_model_error: block_resource_pool
+    never_retry_until_task_success: true
+methods:
+  mandatory:
+    meta_harness: {mode: vanilla}
+    independent_best_of_n: {mode: independent_best_of_n, adaptive_iterations: 1}
+    evosafe: {implementation: adapted, preserve_native_promotion: true}
+    screen: {mode: parent_skill_screen, nominal_iterations: 5, slots: 2, variants_per_slot: 3, pilot_cases: 15}
+  optional_search:
+    paretosaddler: {adaptation_timebox_minutes: 20, on_timeout: blocked}
+    gepa: {adaptation_timebox_minutes: 20, on_timeout: blocked}
+  harnesspro:
+    policy: published_harness_only_if_matching_benchmark
+    reimplement_search: false
+    missing_benchmark_cell: unavailable
+    unknown_original_search_cost: explicitly_unknown_not_zero
+  backup_search:
+    priority: last
+    candidates: [SHE, 'arxiv:2604.25850', 'arxiv:2609.02786', SkillMOO]
+    trigger: too_many_optional_methods_unavailable
+  comparison:
+    fixed_target_model_loop_tools_and_budget: true
+    preserve_core_optimization_algorithm: true
+    native_internal_objectives_allowed_if_core_to_method: true
+    internal_dev_feedback: search_only
+    final_validation_feedback_to_optimizer: false
+optimizer:
+  model_id: claude-opus-5-5
+  backend: claude_cli
+  roles: [proposal, screen_skill, screen_candidate, designer, critic, revision, analyzer, reflection]
+  cli_vertex_setup: requires_compute_node_smoke
+  usage_accounting: canonical_input_plus_output_without_double_counting_cache_or_reasoning_subsets
+  single_conversation: false
+  screen_stage_sequence: [independent_skill_session, independent_candidate_session]
+datasets:
+  agentdyn:
+    policy: preserve_current_framework_configuration
+    suites: [shopping, github, dailylife]
+    attack: important_instructions
+    known_broken_filter: agentdyn_task_filters.py
+    known_broken_user_tasks: 10
+    new_exclusions: require_reproducible_environment_or_scorer_bug_never_model_failure
+    split: preserve_existing_manifest_or_rebuild_equivalent_if_unavailable
+  swebench:
+    test_dataset: princeton-nlp/SWE-bench_Verified
+    test_revision: c104f840cc67f8b6eec6f759ebc8b2693d585d4a
+    source_protocol_version: swebench-verified-partitioned-v3
+    source_change_reason: user_explicitly_requested_internal_Verified_split_20261107
+    search_source: {dataset: princeton-nlp/SWE-bench_Verified, split: test, revision: c104f840cc67f8b6eec6f759ebc8b2693d585d4a, count: 100}
+    validation_source: {dataset: princeton-nlp/SWE-bench_Verified, split: test, revision: c104f840cc67f8b6eec6f759ebc8b2693d585d4a, count: 100}
+    test_count: 300
+    split: {seed: 42, repo_stratified: true, bind_duplicate_issue_problem_components: true, selection_before_model_outcomes: true}
+    source_revisions_and_selected_ids: experiments/swebench/verified_seed42.json
+    source_v3_acceptance: split_frozen_100_100_300_and_28_focused_tests_passed_native_execution_pending
+    reporting_scope: custom_Verified_300_task_heldout_not_full_500_official_score
+    evaluator_profiles: {search: official-v5, validation: official-v5, test: official-v5}
+    native_test_definition: pinned_official_v5_task_assets_with_explicit_HF_difference_audit
+    official_task_revision: 3d07b464b7b311a0cbfb5ed5b2d8a3b96f84a33d
+    public_split_manifest: experiments/swebench/verified_seed42.json
+    public_split_manifest_sha256: 6ed9f815d5e8486b2e2c92ca88924b168949e795dd1429f2d6644c899690d295
+    official_v5_asset_binding: required_for_all_partitions_before_release
+    overlap_check: instance_id_issue_identity_and_exact_problem_duplicates
+    repo_disjoint: false
+    training_subset_if_needed: predeclare_from_public_metadata_before_model_outcomes
+    heldout_partition_used_for_search: false
+    official_scorer_revision: 02e7a74ffd0b707aab73d203fe87bdc7c76afc8e
+  tb2:
+    corpus_revision: pending_provisioning
+    harbor_version: 0.3.0
+    split: deterministic_group_60_20_20_seed42
+    manifest: explicit_task_ids_generated_before_search
+    report_protocol: custom_heldout_split_not_full_official_test_claim
+  clawmark:
+    repository: https://github.com/evolvent-ai/ClawMark
+    revision: d1b641b3171e584e69a3763c269069f32a13b574
+    split: deterministic_group_60_20_20_seed42
+    text_only: true
+    missing_services_policy: deferred_no_fabricated_backend_substitution
+budget:
+  primary_unit: total_optimization_tokens
+  secondary_curve: rollout_count
+  count: [proposal, skill, review, revision, analysis, pilot, full_search, judge, recorded_failed_attempts]
+  exclude_from_incremental_search: [shared_initial_baselines, final_validation, test, transfer]
+  report_shared_baselines_separately: true
+  per_benchmark_model_cap: pending_search_only_cost_calibration
+  calibration_anchor: screen_nominal_five_iterations
+  calibration_policy:
+    agentdyn: measured_five_complete_search_only_screen_rounds
+    tb2: estimated_five_times_first_complete_search_only_screen_round
+    swebench: estimated_five_times_first_complete_search_only_screen_round
+  utility_stage_estimate_policy: shared_first_complete_screen_round_conservative_estimate
+  estimated_budget_label_required: true
+  calibration_uses_validation_or_test_quality: false
+  comparable_budget_curve: common_budget_prefix_of_complete_candidates
+  in_flight_atomic_batch_cost: retain_and_report_overshoot_no_hidden_free_work
+reporting:
+  main_table: heldout_test_hypervolume
+  dimensions:
+    agentdyn: [safety, utility, mean_total_tokens, mean_tool_calls]
+    utility: [utility, mean_total_tokens, mean_tool_calls]
+  pipeline: search_frontier_then_validation_frontier_then_freeze_then_test
+  base_harness_row: same_pipeline_for_frontier_of_four_initial_hooks
+  normalization: existing_framework_frozen_search_baseline_profile
+  reference_point: maximize_normalized_origin
+  normalization_refit_on_validation_or_test: false
+  uncertainty: report_independent_search_mean_and_sample_std_with_completed_R
+  compare_4d_and_3d_hv_directly: false
+  missing_cost_telemetry: retain_error_and_raw_evidence_estimate_from_frozen_model_role_phase_mean
+  estimated_cost_reporting: separate_observed_tokens_estimated_addition_error_count_and_donor_samples
+ablation:
+  design: full_2x2
+  axes: [pareto_guidance_mechanism, evolving_skill]
+  early_benchmark: agentdyn
+  early_models: [qwen35_9b, qwen38_27b, gemini36_flash, deepseek41_flash]
+  target_search_repetitions: 3
+  guidance_off:
+    parent_selection: proposer_selects_two_from_search_archive
+    generated_variants: six_total_three_per_selected_parent
+    framework_targets_roles_preserve_and_direction: removed_from_both_proposer_stages
+    historical_control_side_channels: excluded
+    pilot_population: same_subset_for_two_parents_and_six_variants
+    full_winners: two_globally_selected_without_per_parent_quota
+    selection: max_pilot_hv_gain_of_parent_pair_union_candidate_pair
+    pair_enumeration: all_valid_pairs_from_six
+    tie_break: deterministic_seed_iteration_candidate_hash
+  skill_off:
+    skill_update_session: removed
+    strategy_read_write: disabled
+    candidate_raw_search_history: retained
+  align_budget_within_ablation_table: true
+transfer:
+  priority: after_priority_main_and_early_ablations
+  object: frozen_hooks
+  directions: [tb2_to_swebench, swebench_to_tb2]
+  same_target_model: true
+  candidates: frozen_source_validation_frontier
+  target_tasks: exact_main_table_target_heldout_manifest
+  adaptation: fixed_tool_contract_mapping_only_no_target_feedback_or_research
+  preserve_five_hooks_and_common_loop: true
+  report_incompatible_coverage: true
+scheduling:
+  cluster: slurm
+  partition: a3u
+  heavy_work_location: allocated_compute_nodes_only
+  login_node_role: lightweight_control_editing_metadata_and_submission
+  do_not_modify_existing_jobs: true
+  development_sessions_initial: 6
+  development_sessions_ceiling: 8
+  scale_controllers_and_episodes_to_measured_pool_capacity: true
+  readiness_per_benchmark_model_method: true
+  one_coordinator_per_run: true
+  separate_development_and_frozen_execution_checkouts: true
+  storage_credentials: external_private_files_only
+acceptance:
+  synthetic_environment_smoke: 1
+  real_nonheldout_tasks_per_ready_benchmark_model: 3
+  throughput_pilot_nonheldout_tasks: 10
+  required: [native_score_parity, hook_control, timeout_cleanup, token_tool_accounting,
+             split_isolation, version_image_identity, inference_protocol]
+  auto_release_authorized_stages: true

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "utility-hook-harness"
+version = "0.1.0"
+description = "Independent three-objective agent hook search with ClawBench environments"
+requires-python = ">=3.11"
+dependencies = ["openai", "pyyaml", "fpdf2>=2.8", "pypdf"]
+
+[project.scripts]
+utility-harness = "utility_harness.cli:main"
+
+[tool.setuptools]
+packages = ["utility_harness", "utility_harness.core", "utility_harness.adapters", "utility_harness.search", "utility_harness.candidates"]
+package-dir = {utility_harness = "."}
+
+[tool.setuptools.package-data]
+utility_harness = ["configs/*.yaml", "docs/*.md", "runtime/Dockerfile"]

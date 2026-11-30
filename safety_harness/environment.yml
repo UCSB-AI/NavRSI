@@ -1,0 +1,11 @@
+name: safety_harness
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - openai==2.33.0
+      - -e .[plot]
+variables:
+  PYTHONNOUSERSITE: '1'

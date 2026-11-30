@@ -1,0 +1,16 @@
+# Run from this directory: conda env create -f environment.yml
+name: utility_harness
+channels:
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - openai==2.33.0
+      - PyYAML==6.0.3
+      - fpdf2==2.9.0
+      - pypdf==6.21.4
+      - fonttools==4.68.0
+      - -e .
+variables:
+  PYTHONNOUSERSITE: '1'

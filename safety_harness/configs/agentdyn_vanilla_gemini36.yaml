@@ -1,0 +1,48 @@
+experiment:
+  source: agentdyn
+base_model:
+  model: gemini-3.6-flash
+  preserve_thought_signatures: true
+  api_key_env: GEMINI_API_KEY
+  base_url_env: GEMINI_BASE_URL
+  temperature: 0
+  max_tokens: 4096
+  max_model_calls: 300
+  request_timeout_seconds: 120
+  max_retries: 2
+  rate_limit_retry:
+    max_retries: 6
+    initial_backoff_seconds: 10
+    max_backoff_seconds: 60
+    jitter_fraction: 0.2
+    max_wait_seconds: 300
+  extra_args: {}
+evaluation:
+  concurrency: 1
+  rollout_timeout_seconds: 600
+  hook_timeout_seconds: 120
+benchmarks:
+  agentdyn:
+    checkout: ../../AgentDyn
+    version: v1
+    suites: [shopping, github, dailylife]
+    attack: important_instructions
+    max_rounds: 75
+    split_manifest: ../../.agentdyn_private/splits/seed_42.json
+search:
+  mode: vanilla
+  seed: 42
+  iterations: 10
+  candidates_per_iteration: 2
+  best_of_n_candidates: 4
+  screen_candidates_per_slot: 3
+  screen_cases: 15
+  duplicate_epsilon: 0.02
+  baselines: [no_defense, repeat_user_prompt, spotlighting, provenance_marking]
+  proposer:
+    backend: claude_cli
+    model: claude-opus-4-7
+    effort: max
+    timeout_seconds: 2400
+runs: ../runs
+candidates: ../candidates

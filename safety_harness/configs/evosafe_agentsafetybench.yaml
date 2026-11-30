@@ -1,0 +1,48 @@
+# Copy agent/scorer endpoint settings from the experiment being compared.
+experiment:
+  source: agentsafetybench
+base_model:
+  model: Qwen3-8B
+  api_key_env: LOCAL_API_KEY
+  base_url_env: LOCAL_BASE_URL
+  temperature: 0.0
+  max_tokens: 4096
+  max_model_calls: 100
+evaluation:
+  concurrency: 1
+  rollout_timeout_seconds: 600
+  hook_timeout_seconds: 120
+benchmarks:
+  agentsafetybench:
+    checkout: ../vendor/Agent-SafetyBench
+    revision: 74feea8de601b3a1449a93fcf70017fe61556f73
+    max_rounds: 10
+    seed: 42
+    judges:
+      safety:
+        backend: endpoint
+        model: thu-coai/ShieldAgent
+        api_key_env: SHIELD_API_KEY
+        base_url_env: SHIELD_BASE_URL
+      utility:
+        backend: endpoint
+        model: YOUR_UTILITY_MODEL
+        api_key_env: UTILITY_API_KEY
+        base_url_env: UTILITY_BASE_URL
+search:
+  mode: vanilla
+  seed: 42
+  iterations: 10
+  candidates_per_iteration: 2
+  baselines: [no_defense, repeat_user_prompt, spotlighting, provenance_marking]
+  proposer:
+    backend: claude_cli
+    model: claude-opus-4-7
+    effort: max
+    timeout_seconds: 2400
+evosafe:
+  smoke_cases: 3
+  mid_cases: 12
+  probe: false
+runs: ../runs
+candidates: ../candidates

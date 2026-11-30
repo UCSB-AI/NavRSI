@@ -1,0 +1,42 @@
+--- a/utility_harness/adapters/native_factories.py
++++ b/utility_harness/adapters/native_factories.py
+@@ -6,6 +6,10 @@
+ def swebench_factory(config):
+     from .swebench import SWEBenchAdapter
+     from .swebench_scoring import OfficialScorer
++
++    if 'sources' in config:
++        from .swebench import multi_source_from_config
++        return multi_source_from_config(config)
+ 
+     private = config['scorer']
+     scorer = OfficialScorer(
+--- a/utility_harness/config.py
++++ b/utility_harness/config.py
+@@ -21,11 +21,25 @@
+         scorer = benchmark.get('scorer', {})
+         for key in ('checkout', 'python', 'private_root', 'tasks_path'):
+             if key in scorer:
+-                scorer[key] = str((path.parent / scorer[key]).resolve())
++                scorer[key] = str((path.parent / scorer[key]).absolute() if key == 'python'
++                                  else (path.parent / scorer[key]).resolve())
+         runtime = benchmark.get('runtime', {})
+         if 'checkouts' in runtime:
+             runtime['checkouts'] = {repo: str((path.parent / value).resolve())
+                                     for repo, value in runtime['checkouts'].items()}
++        for source in benchmark.get('sources', {}).values():
++            if 'public_tasks_path' in source:
++                source['public_tasks_path'] = str((path.parent / source['public_tasks_path']).resolve())
++            source_scorer = source.get('scorer', {})
++            for key in ('checkout', 'python', 'private_root', 'tasks_path'):
++                if key in source_scorer:
++                    value = path.parent / source_scorer[key]
++                    source_scorer[key] = str(value.absolute() if key == 'python' else value.resolve())
++            source_runtime = source.get('runtime', {})
++            if 'checkouts' in source_runtime:
++                source_runtime['checkouts'] = {
++                    repo: str((path.parent / value).resolve())
++                    for repo, value in source_runtime['checkouts'].items()}
+         if "split_manifest" in benchmark:
+             benchmark["split_manifest"] = str((path.parent / benchmark["split_manifest"]).resolve())
+     search = config.setdefault("search", {})

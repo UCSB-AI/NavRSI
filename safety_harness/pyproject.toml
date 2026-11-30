@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "safety-hook-harness"
+version = "0.1.0"
+description = "Portable safety hooks with multiobjective search"
+requires-python = ">=3.11"
+dependencies = ["openai", "pyyaml"]
+
+[project.optional-dependencies]
+shield = ["torch", "transformers", "accelerate"]
+plot = ["matplotlib", "numpy"]
+
+[project.scripts]
+safety-harness = "safety_harness.cli:main"
+
+[tool.setuptools]
+packages = ["safety_harness", "safety_harness.core", "safety_harness.adapters", "safety_harness.search", "safety_harness.candidates", "safety_harness.analysis", "safety_harness.evosafe"]
+package-dir = {safety_harness = "."}
+
+[tool.setuptools.package-data]
+safety_harness = ["configs/*.yaml", "docs/*.md"]
+"safety_harness.evosafe" = ["*.md"]
