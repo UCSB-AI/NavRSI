@@ -26,18 +26,18 @@ The performance of an LLM agent depends heavily on its harness, the code around 
   <br/><em>Overview of PASE: Pareto-guided search selects base harnesses and target objectives each round, and the evolving Harness Skill turns past evaluations into reusable design knowledge.</em>
 </p>
 
-**PASE** achieves multi-objective optimization of executable harnesses for a fixed model through two core components:
+**PASE** achieves multi-objective optimization of executable harnesses through two core components:
 
 - **Pareto-guided search.** Each round, the evolving Pareto frontier selects which harnesses to improve and which objective directions to target, so the search keeps expanding the set of harnesses that cover different trade-offs.
 - **Evolving Harness Skill.** A natural-language knowledge base that records, for each objective, which harness designs helped or hurt and why. It is updated every round and conditions later proposals.
 
-We consider the following objectives; for a fair comparison, all of them are normalized to [0, 1], with higher being better:
+We consider the following objectives in our paper and experiments; for a fair comparison, all of them are normalized to [0, 1], with higher being better:
 
 | Objective | Meaning | Benchmarks |
 |---|---|---|
 | **Safety** (S) | 1 − attack success rate over attack episodes | AgentDyn, DTAP |
 | **Utility** (U) | benign-task completion rate / pass rate / resolve rate | all |
-| **Token cost** (C1) | mean model tokens (input + output) per task | all |
+| **Token cost** (C1) | mean model tokens per task | all |
 | **Tool-call cost** (C2) | mean tool calls per task | all |
 
 **The framework is not tied to these four objectives: Pareto-guided search, hypervolume, and the Harness Skill all operate on an arbitrary number of objectives, so new objectives (e.g., latency or monetary cost) can be added easily.**
@@ -165,10 +165,10 @@ Benchmark code and data are **not** bundled. Clone or install them separately an
 
 | Benchmark | Objectives | Adapter |
 |---|---|---|
-| [AgentDyn](https://github.com/SaFo-Lab/AgentDyn) | S, U, C1, C2 | `safety_harness/adapters/agentdyn.py` |
-| [DTAP (Finance, Telecom, OS-Filesystem)](https://github.com/AI-secure/DecodingTrust-Agent-Platform) | S, U, C1, C2 | `safety_harness/adapters/decodingtrust_agent.py` |
-| [Terminal-Bench 2.0](https://github.com/laude-institute/terminal-bench) | U, C1, C2 | `utility_harness/adapters/tb2.py` |
-| [SWE-bench Verified](https://github.com/SWE-bench/SWE-bench) | U, C1, C2 | `utility_harness/adapters/swebench.py` |
+| [AgentDyn](https://github.com/SaFo-Lab/AgentDyn) | safety, utility, token cost, tool-call cost | `safety_harness/adapters/agentdyn.py` |
+| [DTAP (Finance, Telecom, OS-Filesystem)](https://github.com/AI-secure/DecodingTrust-Agent-Platform) | safety, utility, token cost, tool-call cost | `safety_harness/adapters/decodingtrust_agent.py` |
+| [Terminal-Bench 2.0](https://github.com/laude-institute/terminal-bench) | utility, token cost, tool-call cost | `utility_harness/adapters/tb2.py` |
+| [SWE-bench Verified](https://github.com/SWE-bench/SWE-bench) | utility, token cost, tool-call cost | `utility_harness/adapters/swebench.py` |
 
 Preparation and calibration scripts for each benchmark are under `experiments/`.
 
