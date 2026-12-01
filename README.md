@@ -8,8 +8,6 @@
 <p>
   <a href="#citation"><img src="https://img.shields.io/badge/Paper-coming%20soon-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="Paper"/></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+"/>
-  <img src="https://img.shields.io/badge/Benchmarks-AgentDyn%20%7C%20DTAP%20%7C%20TB2%20%7C%20SWE--bench-7c5cff?style=flat-square" alt="Benchmarks"/>
-  <img src="https://img.shields.io/badge/Objectives-safety%20%C2%B7%20utility%20%C2%B7%20cost-1fb5a8?style=flat-square" alt="Objectives"/>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT"/></a>
 </p>
 
