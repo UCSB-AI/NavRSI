@@ -19,6 +19,8 @@
 
 ---
 
+> **PASE** is a multi-objective harness optimization framework that combines Pareto-guided search with an evolving Harness Skill to automatically discover agent harnesses spanning the best trade-offs among utility, safety, and cost.
+
 The performance of an LLM agent depends heavily on its harness, the code around the model that manages context, mediates tool calls and their results, and decides when to stop. When deployed, a harness must consider and balance multiple objectives: **utility**, **safety**, and **execution cost** (tokens and tool calls).
 
 <p align="center">
