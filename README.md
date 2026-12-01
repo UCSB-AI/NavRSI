@@ -31,14 +31,16 @@ The performance of an LLM agent depends heavily on its **harness**, the code aro
 - **Pareto-guided search.** Each round, the evolving Pareto frontier selects which harnesses to improve and which objective directions to target, so the search keeps expanding the set of harnesses that cover different trade-offs.
 - **Evolving Harness Skill.** A natural-language knowledge base that records, for each objective, which harness designs helped or hurt and why. It is updated every round and conditions later proposals.
 
-All methods in this repository share the same initial harnesses and the same **total optimization token budget**, and are evaluated with the same search → validation → frozen test protocol.
+In our experiments, each harness is scored on the following objectives, all normalized to [0, 1] with higher being better:
 
-## ✨ Highlights
+| Objective | Meaning | Benchmarks |
+|---|---|---|
+| **Safety** (S) | 1 − attack success rate over attack episodes | AgentDyn, DTAP |
+| **Utility** (U) | benign-task completion rate / pass rate / resolve rate | all |
+| **Token cost** (C1) | mean model tokens (input + output) per task | all |
+| **Tool-call cost** (C2) | mean tool calls per task | all |
 
-- Optimizes harness **code** (hooks around the agent loop), not just prompts.
-- Supports 3–4 objectives per benchmark: safety, utility, token cost, tool-call cost.
-- Includes baselines under the same budget: **Meta-Harness**, **EvoSafe**, **Independent Best-of-N**, and the hand-designed **Base Harness**.
-- Strict protocol: search on the search split, filter on validation, test the frozen frontier once on held-out data.
+**The framework is not tied to these four objectives: Pareto-guided search, hypervolume, and the Harness Skill all operate on an arbitrary number of objectives, so new objectives (e.g., latency or monetary cost) can be added easily.**
 
 <a id="results"></a>
 
