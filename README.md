@@ -163,12 +163,12 @@ The ablations of PASE are controlled by `search.screen_guidance` and `search.scr
 
 Benchmark code and data are **not** bundled. Clone or install them separately and point the config at the checkout:
 
-| Benchmark | Objectives | Adapter |
-|---|---|---|
-| AgentDyn | S, U, C1, C2 | `safety_harness/adapters/agentdyn.py` |
-| DTAP (Finance, Telecom, OS-Filesystem) | S, U, C1, C2 | `safety_harness/adapters/decodingtrust_agent.py` |
-| Terminal-Bench 2.0 | U, C1, C2 | `utility_harness/adapters/tb2.py` |
-| SWE-bench Verified | U, C1, C2 | `utility_harness/adapters/swebench.py` |
+| Benchmark | Links | Objectives | Adapter |
+|---|---|---|---|
+| AgentDyn | [paper](https://arxiv.org/abs/2602.03117) · [code](https://github.com/SaFo-Lab/AgentDyn) | S, U, C1, C2 | `safety_harness/adapters/agentdyn.py` |
+| DTAP (Finance, Telecom, OS-Filesystem) | [paper](https://arxiv.org/abs/2605.04808) · [code](https://github.com/AI-secure/DecodingTrust-Agent-Platform) | S, U, C1, C2 | `safety_harness/adapters/decodingtrust_agent.py` |
+| Terminal-Bench 2.0 | [website](https://www.tbench.ai) · [code](https://github.com/laude-institute/terminal-bench) | U, C1, C2 | `utility_harness/adapters/tb2.py` |
+| SWE-bench Verified | [website](https://www.swebench.com) · [code](https://github.com/SWE-bench/SWE-bench) | U, C1, C2 | `utility_harness/adapters/swebench.py` |
 
 Preparation and calibration scripts for each benchmark are under `experiments/`.
 
