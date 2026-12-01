@@ -1,0 +1,16 @@
+model_list:
+  - model_name: "*"
+    litellm_params:
+      model: gemini/gemini-4-argon
+      api_key: os.environ/GEMINI_API_KEY
+litellm_settings:
+  drop_params: true
+  num_retries: 40
+  request_timeout: 900
+router_settings:
+  num_retries: 40
+  retry_after: 20
+  allowed_fails: 1000
+  cooldown_time: 0
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

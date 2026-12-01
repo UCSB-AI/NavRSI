@@ -13,7 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT"/></a>
 </p>
 
-[📄 Paper](#citation) · [📊 Results](#results) · [🚀 Quick start](#quick-start) · [🧪 Benchmarks](#benchmarks) · [🗂️ Repository layout](#repository-layout)
+[📄 Paper](#citation) · [📊 Results](#results) · [🚀 Quick start](#quick-start) · [🔁 Reproduce](#reproduce) · [🧪 Benchmarks](#benchmarks) · [🗂️ Repository layout](#repository-layout)
 
 </div>
 
@@ -131,10 +131,10 @@ Each run directory holds every candidate, rollout, and report. A typical PASE ru
 
 ```bash
 # 1) Search: evolve harnesses on the search split
-python -m safety_harness search --config safety_harness/configs/agentdyn_screen.yaml --run runs/agentdyn_pase
+python -m safety_harness search --config safety_harness/configs/agentdyn_pase.yaml --run runs/agentdyn_pase
 
 # 2) Freeze: re-evaluate the search frontier on validation and freeze the validation frontier
-python -m safety_harness freeze --config safety_harness/configs/agentdyn_screen.yaml --run runs/agentdyn_pase
+python -m safety_harness freeze --config safety_harness/configs/agentdyn_pase.yaml --run runs/agentdyn_pase
 
 # 3) Test: evaluate the frozen harnesses once on the held-out test split
 python -m safety_harness test --manifest runs/agentdyn_pase/private/frozen/manifest.json
@@ -158,6 +158,103 @@ The method is selected by `search.mode` in the config:
 | Base Harness | `vanilla`, 0 iterations | best of the four initial harnesses |
 
 The ablations of PASE are controlled by `search.screen_guidance` and `search.screen_skill`.
+
+<a id="configuration"></a>
+
+## ⚙️ Configuration
+
+A run is fully described by one YAML file. Below is the core of [`safety_harness/configs/agentdyn_pase.yaml`](safety_harness/configs/agentdyn_pase.yaml) (see the file for all fields and comments):
+
+```yaml
+experiment:
+  source: agentdyn                 # benchmark to optimize on
+base_model:                        # agent backbone whose harness is optimized
+  model: qwen35_9b
+  api_key_env: LOCAL_API_KEY       # credentials are read from env vars, never stored in the file
+  base_url_env: LOCAL_BASE_URL
+  max_model_calls: 300
+benchmarks:
+  agentdyn:
+    checkout: ../../AgentDyn
+    suites: [shopping, github, dailylife]
+    attack: important_instructions
+    split_manifest: ../../.agentdyn_private/splits/seed_42.json
+search:
+  mode: parent_skill_screen        # PASE
+  candidates_per_iteration: 2      # frontier slots (base harness + target objectives) per round
+  screen_candidates_per_slot: 3    # proposals per slot, screened on a small subset
+  screen_cases: 15
+  screen_guidance: true            # Pareto-guided search  (ablation switch)
+  screen_skill: true               # evolving Harness Skill (ablation switch)
+  baselines: [no_defense, repeat_user_prompt, spotlighting, provenance_marking]   # initial harnesses
+  proposer: {backend: claude_cli, model: claude-opus-5-5, effort: max}
+  optimization_budget:             # equal-budget protocol: stop on total optimization tokens
+    cap_tokens: 196600000          #   5 x tokens of one reference PASE round
+    atomic_stage_estimate_tokens: 30620000
+    stopping_policy: actual_complete_rounds
+```
+
+**Equal-budget protocol.** In the paper, all methods on a benchmark–model pair share the same total optimization-token cap: run one PASE round as a reference (`iterations: 1`), read its cost with
+
+```bash
+python -c "from safety_harness.budget import ledger; print(ledger('runs/agentdyn_ref')['total_optimization_tokens'])"
+```
+
+and set `cap_tokens` to 5× this value for every method (Independent Best-of-N then draws as many samples as fit under the cap).
+
+<a id="reproduce"></a>
+
+## 🔁 Reproducing the paper experiments
+
+All commands below use AgentDyn with Qwen3.5-9B; switch benchmark or model by editing `experiment.source` / `base_model` in the config. Every search is followed by the same `freeze` and `test` steps as in [Quick start](#quick-start).
+
+**1) PASE and baselines (main results).** `agentdyn_meta.yaml` and `agentdyn_bon.yaml` differ from `agentdyn_pase.yaml` only in `search.mode` and share its `optimization_budget`:
+
+```bash
+CFG=safety_harness/configs
+python -m safety_harness search --config $CFG/agentdyn_pase.yaml --run runs/ad_pase              # PASE
+python -m safety_harness search --config $CFG/agentdyn_meta.yaml --run runs/ad_meta              # mode: vanilla
+python -m safety_harness search --config $CFG/agentdyn_bon.yaml  --run runs/ad_bon               # mode: independent_best_of_n
+python -m safety_harness.evosafe search --config $CFG/evosafe_agentdyn.yaml --run runs/ad_evosafe   # EvoSafe
+for r in ad_pase ad_meta ad_bon; do
+  python -m safety_harness freeze --config $CFG/agentdyn_pase.yaml --run runs/$r
+  python -m safety_harness test --manifest runs/$r/private/frozen/manifest.json
+done
+```
+
+Base Harness is the `iterations: 0` run of the four initial harnesses; pass `--baseline-run runs/ad_base` to the other searches to reuse its evaluations instead of re-running them.
+
+**2) Ablations.** Disable one or both PASE components:
+
+| Variant | `screen_guidance` | `screen_skill` |
+|---|:---:|:---:|
+| PASE | `true` | `true` |
+| − Pareto-guided search | `false` | `true` |
+| − Harness Skill | `true` | `false` |
+| − both | `false` | `false` |
+
+Copy `agentdyn_pase.yaml`, set the two switches, and run `search` / `freeze` / `test` as above.
+
+**3) Benchmark transfer (Terminal-Bench 2.0 → SWE-bench).** Take a frozen PASE harness from a TB2 run and test it unchanged on SWE-bench, reusing the frozen manifest of a SWE-bench run with the same model (e.g. its Base Harness run) so that the model, endpoints, and test split are identical:
+
+```bash
+python experiments/transfer/transfer_harness.py \
+    --hooks runs/tb2_pase/private/frozen/candidates/<best_harness>.py \
+    --target-manifest runs/swe_base/private/frozen/manifest.json \
+    --out runs/swe_from_tb2
+python -m utility_harness test --manifest runs/swe_from_tb2/private/frozen/manifest.json
+```
+
+**4) Proposer transfer (Gemini-4-Argon as the proposer).** The proposer is driven through Claude Code, so another model can be plugged in through an Anthropic-compatible proxy. Start [LiteLLM](https://github.com/BerriAI/litellm) with [`experiments/proposer/litellm.yaml`](experiments/proposer/litellm.yaml) and point Claude Code at it; the config itself is unchanged:
+
+```bash
+export GEMINI_API_KEY=... LITELLM_MASTER_KEY=...
+litellm --config experiments/proposer/litellm.yaml --host 127.0.0.1 --port 4127 &
+export ANTHROPIC_BASE_URL=http://127.0.0.1:4127 ANTHROPIC_AUTH_TOKEN=$LITELLM_MASTER_KEY DISABLE_PROMPT_CACHING=1
+python -m safety_harness search --config safety_harness/configs/agentdyn_pase.yaml --run runs/ad_pase_argon
+```
+
+Recalibrate `cap_tokens` with the new proposer (the paper uses 3× one reference round) and apply it to all methods.
 
 <a id="benchmarks"></a>
 
