@@ -19,19 +19,19 @@
 
 ---
 
-The performance of an LLM agent depends heavily on its **harness**, the code around the model that manages context, mediates tool calls and their results, and decides when to stop. A good harness must balance competing objectives such as **utility**, **safety**, and **execution cost** (tokens and tool calls).
+The performance of an LLM agent depends heavily on its harness, the code around the model that manages context, mediates tool calls and their results, and decides when to stop. When deployed, a harness must consider and balance multiple objectives: **utility**, **safety**, and **execution cost** (tokens and tool calls).
 
 <p align="center">
   <img src="assets/method.png" alt="Overview of PASE" width="100%"/>
   <br/><em>Overview of PASE: Pareto-guided search selects base harnesses and target objectives each round, and the evolving Harness Skill turns past evaluations into reusable design knowledge.</em>
 </p>
 
-**PASE** optimizes executable harnesses for a fixed model with two components:
+**PASE** achieves multi-objective optimization of executable harnesses for a fixed model through two core components:
 
 - **Pareto-guided search.** Each round, the evolving Pareto frontier selects which harnesses to improve and which objective directions to target, so the search keeps expanding the set of harnesses that cover different trade-offs.
 - **Evolving Harness Skill.** A natural-language knowledge base that records, for each objective, which harness designs helped or hurt and why. It is updated every round and conditions later proposals.
 
-In our experiments, each harness is scored on the following objectives, all normalized to [0, 1] with higher being better:
+We consider the following objectives; for a fair comparison, all of them are normalized to [0, 1], with higher being better:
 
 | Objective | Meaning | Benchmarks |
 |---|---|---|
