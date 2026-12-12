@@ -7,16 +7,16 @@
 
 ```text
 选择父候选、target 与每槽位 K 个 guidance
-  → stage 1/2：独立 Claude CLI 会话更新累计 skill
-  → 校验 skill 并原子覆盖 run/strategy.search.md，保存完成 checkpoint
-  → stage 2/2：全新 Claude CLI 会话读取新 skill、生成全部候选
+  → stage 1/2：独立 Claude CLI 会话更新累计 NavSkill
+  → 校验 NavSkill 并原子覆盖 run/strategy.search.md，保存完成 checkpoint
+  → stage 2/2：全新 Claude CLI 会话读取新 NavSkill、生成全部候选
   → 审核并安装候选 → pilot → winner 完整 search → 下一轮
 ```
 
 两个阶段使用不同临时工作区、CLI 配置目录和 `--no-session-persistence`，
 不传递会话历史。每阶段内部仍可进行多次模型交互和文件工具调用。
-第二阶段通过文件读取新 skill。终端输出 `[screen] ... stage 1/2` 和
-`stage 2/2`；不需要更换 search 命令。最后一轮评估后无额外 skill 汇总调用。
+第二阶段通过文件读取新 NavSkill。终端输出 `[screen] ... stage 1/2` 和
+`stage 2/2`；不需要更换 search 命令。最后一轮评估后无额外 NavSkill 汇总调用。
 
 ## 两阶段共同输入
 
@@ -39,10 +39,10 @@
 不复制 validation/test/transfer，也不开放原 run 或 benchmark 目录。
 本轮 pilot 和完整 search 尚未执行，两个阶段均看不到本轮结果。
 
-## 第一阶段：更新 skill
+## 第一阶段：更新 NavSkill
 
 额外输入：上一版 `strategy.search.md`（存在时；第一轮可以没有）。
-任务 prompt 指定轮次，要求阅读共同输入和相关代码、轨迹，输出完整累计 skill，
+任务 prompt 指定轮次，要求阅读共同输入和相关代码、轨迹，输出完整累计 NavSkill，
 禁止生成候选或 proposals。完整格式及错误分类规则来自 `SCREEN_SKILL.md`，
 同时嵌入 prompt。固定四个章节：
 
@@ -63,8 +63,8 @@
 ## 第二阶段：生成候选
 
 额外输入：第一阶段完成的新 `strategy.search.md`，以只读文件提供。
-任务 prompt 要求阅读新 skill、接口、guidance、search/pilot 证据，按 guidance
-顺序输出指定数量候选。禁止修改或输出 skill。
+任务 prompt 要求阅读新 NavSkill、接口、guidance、search/pilot 证据，按 guidance
+顺序输出指定数量候选。禁止修改或输出 NavSkill。
 
 输出：
 
@@ -73,8 +73,8 @@
   predicted_delta、falsification；与 guidance 一一对应。
 
 候选经现有代码审计后安装到 `candidates/<name>/hooks.py`。
-产物保存在 `private/proposer_artifacts/iteration_XX/`，另复制本轮 skill 到
-该目录的 `strategy.md`，明确候选所依据的 skill 版本。
+产物保存在 `private/proposer_artifacts/iteration_XX/`，另复制本轮 NavSkill 到
+该目录的 `strategy.md`，明确候选所依据的 NavSkill 版本。
 
 ## 日志、预算与恢复
 
@@ -87,9 +87,9 @@
 预算分析使用 `iteration_*.json` 收集两阶段用量；每阶段超时与 max_budget_usd
 独立应用，故每轮预算上限可能达到原单次配置的两倍。失败记录的既有重试统计限制仍适用。
 
-第一阶段已有完成 checkpoint 时，恢复并同步 skill，不再调用模型；未完成则重试。
-第二阶段已有候选备份时，也先从已完成的 skill checkpoint（否则候选备份的
-strategy.md）恢复 skill，再按现有候选恢复逻辑审核和安装。空 skill 或缺少必需
+第一阶段已有完成 checkpoint 时，恢复并同步 NavSkill，不再调用模型；未完成则重试。
+第二阶段已有候选备份时，也先从已完成的 NavSkill checkpoint（否则候选备份的
+strategy.md）恢复 NavSkill，再按现有候选恢复逻辑审核和安装。空 NavSkill 或缺少必需
 章节明确报错，保留旧累计文件；旧版合并调用产物不符合新格式时不能静默复用。
 已完成迭代按 engine checkpoint 跳过；不改写历史 run 或冻结运行。
 

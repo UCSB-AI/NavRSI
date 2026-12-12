@@ -254,4 +254,4 @@ The default suite is offline; the Docker test is opt-in. Neither establishes rea
 benchmark performance. A live smoke requires configured agent and judge model IDs,
 endpoints, working mail service and website connectivity.
 
-SCREEN 两阶段 proposer 的输入输出、累计 skill 规则与恢复行为见 [协议文档](docs/SCREEN_PROPOSER_IO.md)。
+SCREEN 两阶段 proposer 的输入输出、累计 NavSkill 规则与恢复行为见 [协议文档](docs/SCREEN_PROPOSER_IO.md)。

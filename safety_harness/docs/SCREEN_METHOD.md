@@ -13,9 +13,9 @@ SCREEN 在固定工具型 agent 外部，迭代优化一组可执行的安全 ho
     ↓
 从 search Pareto 前沿分配 slot：父候选 + target + 非 target 保持约束
     ↓
-阶段1：独立 proposer 会话更新累计 skill → 校验、保存
+阶段1：独立 proposer 会话更新累计 NavSkill → 校验、保存
     ↓
-阶段2：全新 proposer 会话读取新 skill 和历史证据 → 生成 candidates
+阶段2：全新 proposer 会话读取新 NavSkill 和历史证据 → 生成 candidates
     ↓
 审核并安装候选
     ↓
@@ -97,12 +97,12 @@ Exploration 具体使用 `midpoint_j > parent_j + 1e-12` 判断目标维度。�
 
 所有非 target 指标附带保持约束：质量允许退步 0.02 个原始分数单位，成本允许退步 0.05 个归一化分数单位。这些约束既提供给 proposer，也参与后续筛选的较低优先级排序。
 
-## 5. 两阶段 proposer 与累计 skill
+## 5. 两阶段 proposer 与累计 NavSkill
 
-SCREEN 现使用两个独立会话，先更新 skill、校验并保存，再由第二个会话读取新 skill
-生成候选。累计 skill 采用固定章节与稳定机制 ID，区分观察事实、假设、反例及工程问题。
+SCREEN 现使用两个独立会话，先更新 NavSkill、校验并保存，再由第二个会话读取新 NavSkill
+生成候选。累计 NavSkill 采用固定章节与稳定机制 ID，区分观察事实、假设、反例及工程问题。
 两阶段均可读取完整历史 search/pilot、归一化文件和进展记录；不能读取 validation/test。
-本轮评估在两阶段之后，反馈在下一轮用于更新 skill。
+本轮评估在两阶段之后，反馈在下一轮用于更新 NavSkill。
 
 具体 prompt、文件输入输出、格式、预算和恢复规则统一维护在
 [SCREEN_PROPOSER_IO.md](SCREEN_PROPOSER_IO.md)，格式源为 [SCREEN_SKILL.md](SCREEN_SKILL.md)。

@@ -50,7 +50,7 @@ API 模型可以采用冻结且公开记录的输入/输出计价；本地 Qwen 
 审计 `src/skillmoo/{loop,selection,optimizer,candidates}.py`：当前候选表示为 `selected_skill_ids`，主要做已有 skill ID 的增删、替换和重排；选择目标为 pass_rate 与 cost_usd。原生循环是按 task 演化，并非直接的跨任务 hooks 搜索器；LLM 失败可退回启发式，复现实验必须显式记录/控制这一行为。
 
 本项目要先建立仅来自允许来源的公共 skill 库，再在 search 上选择跨任务 bundle；把部署用技能嵌入 `build_system_prompt`/`prepare_model_context`，完整计入输入 token。不能在每个 held-out task 上重新优化，也不能从题目自带 oracle 解题技能建立测试时候选空间。
-Screen 的累计 skill 指导 proposer；SkillMOO 的 skill bundle 指导目标 agent。两者不是同一个实验因素。
+Screen 的累计 NavSkill 指导 proposer；SkillMOO 的 skill bundle 指导目标 agent。两者不是同一个实验因素。
 若改成任意 Python hooks 变异，只能称基于 SkillMOO 的新变体，不是当前公开实现的直接复现。
 
 ## AHE / 2604.25850：coding 任务相关，完整搜索空间超出五 hooks

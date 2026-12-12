@@ -1,8 +1,8 @@
 <div align="center">
 
 <h1>
-  <img src="assets/icon.svg" alt="PASE" width="56" align="absmiddle"/>
-  PASE: Pareto-Aware Skill-guided Evolution for Multi-Objective Harness Optimization
+  <img src="assets/icon.svg" alt="NavRSI" width="56" align="absmiddle"/>
+  NavRSI: Navigating Multi-Objective Recursive Self-Improvement of Agent Harnesses
 </h1>
 
 <p>
@@ -17,19 +17,19 @@
 
 ---
 
-> **PASE** is a multi-objective harness optimization framework that combines Pareto-guided search with an evolving Harness Skill to automatically discover agent harnesses spanning the best trade-offs among utility, safety, and cost.
+> **NavRSI** is a multi-objective harness optimization framework that combines Pareto-guided search with an evolving NavSkill to automatically discover agent harnesses spanning the best trade-offs among utility, safety, and cost.
 
 The performance of an LLM agent depends heavily on its harness, the code around the model that manages context, mediates tool calls and their results, and decides when to stop. When deployed, a harness must consider and balance multiple objectives: **utility**, **safety**, and **execution cost** (tokens and tool calls).
 
 <p align="center">
-  <img src="assets/method.png" alt="Overview of PASE" width="100%"/>
-  <br/><em>Overview of PASE: Pareto-guided search selects base harnesses and target objectives each round, and the evolving Harness Skill turns past evaluations into reusable design knowledge.</em>
+  <img src="assets/method.png" alt="Overview of NavRSI" width="100%"/>
+  <br/><em>Overview of NavRSI: Pareto-guided search selects base harnesses and target objectives each round, and the evolving NavSkill turns past evaluations into reusable design knowledge.</em>
 </p>
 
-**PASE** achieves multi-objective optimization of executable harnesses through two core components:
+**NavRSI** achieves multi-objective optimization of executable harnesses through two core components:
 
 - **Pareto-guided search.** Each round, the evolving Pareto frontier selects which harnesses to improve and which objective directions to target, so the search keeps expanding the set of harnesses that cover different trade-offs.
-- **Evolving Harness Skill.** A natural-language knowledge base that records, for each objective, which harness designs helped or hurt and why. It is updated every round and conditions later proposals.
+- **Evolving NavSkill.** A natural-language knowledge base that records, for each objective, which harness designs helped or hurt and why. It is updated every round and conditions later proposals.
 
 We consider the following objectives in our paper and experiments; for a fair comparison, all of them are normalized to [0, 1], with higher being better:
 
@@ -40,7 +40,7 @@ We consider the following objectives in our paper and experiments; for a fair co
 | **Token cost** (C1) | mean model tokens per task | all |
 | **Tool-call cost** (C2) | mean tool calls per task | all |
 
-**The framework is not tied to these four objectives: Pareto-guided search, hypervolume, and the Harness Skill all operate on an arbitrary number of objectives, so new objectives (e.g., latency or monetary cost) can be added easily.**
+**The framework is not tied to these four objectives: Pareto-guided search, hypervolume, and the NavSkill all operate on an arbitrary number of objectives, so new objectives (e.g., latency or monetary cost) can be added easily.**
 
 <a id="results"></a>
 
@@ -56,7 +56,7 @@ We evaluate on **AgentDyn**, **DTAP** (Finance, Telecom, OS-Filesystem), **Termi
 | Independent Best-of-N | 1.43 | 1.51 | 1.26 | 1.33 |
 | Meta-Harness | 1.47 | 1.53 | 1.20 | 1.33 |
 | EvoSafe | 1.46 | 1.43 | 1.05 | 1.07 |
-| **PASE (ours)** | **1.54** | **1.60** | **1.35** | **1.37** |
+| **NavRSI (ours)** | **1.54** | **1.60** | **1.35** | **1.37** |
 
 **Test hypervolume of the whole frontier** (↑; mean over the five models):
 
@@ -66,7 +66,7 @@ We evaluate on **AgentDyn**, **DTAP** (Finance, Telecom, OS-Filesystem), **Termi
 | Independent Best-of-N | 0.13 | 0.23 | 0.34 | 0.43 |
 | Meta-Harness | 0.12 | 0.26 | 0.29 | 0.41 |
 | EvoSafe | 0.12 | 0.17 | 0.23 | 0.21 |
-| **PASE (ours)** | **0.20** | **0.35** | **0.43** | **0.46** |
+| **NavRSI (ours)** | **0.20** | **0.35** | **0.43** | **0.46** |
 
 <p align="center">
   <img src="assets/pareto_frontiers.png" alt="Test-set Pareto frontiers" width="100%"/>
@@ -75,21 +75,21 @@ We evaluate on **AgentDyn**, **DTAP** (Finance, Telecom, OS-Filesystem), **Termi
 
 <p align="center">
   <img src="assets/case_evolution_2x.png" alt="Search dynamics on AgentDyn" width="100%"/>
-  <br/><em>Search dynamics on AgentDyn with Qwen3.5-9B: PASE's frontier after each round (a, b) and search-set hypervolume (c).</em>
+  <br/><em>Search dynamics on AgentDyn with Qwen3.5-9B: NavRSI's frontier after each round (a, b) and search-set hypervolume (c).</em>
 </p>
 
-PASE's harnesses also transfer across coding benchmarks without further search, and its advantage holds when the proposer model or the optimized agent harness is replaced. See the paper for per-model tables, ablations, and analysis.
+NavRSI's harnesses also transfer across coding benchmarks without further search, and its advantage holds when the proposer model or the optimized agent harness is replaced. See the paper for per-model tables, ablations, and analysis.
 
 <a id="repository-layout"></a>
 
 ## 🗂️ Repository layout
 
 ```
-pase/
+navrsi/
 ├── safety_harness/     # Framework for safety benchmarks (AgentDyn, DTAP): S, U, C1, C2
 │   ├── core/           #   agent loop, hook worker, isolation
 │   ├── adapters/       #   benchmark adapters (agentdyn, decodingtrust_agent, ...)
-│   ├── search/         #   PASE search engine, Pareto utilities, proposer, baselines
+│   ├── search/         #   NavRSI search engine, Pareto utilities, proposer, baselines
 │   ├── evosafe/        #   EvoSafe baseline
 │   ├── candidates/     #   initial hand-designed harnesses
 │   ├── configs/        #   experiment configurations
@@ -107,7 +107,7 @@ pase/
 Python 3.11+ is required.
 
 ```bash
-git clone <this-repo-url> pase && cd pase
+git clone <this-repo-url> navrsi && cd navrsi
 python -m pip install -e ./safety_harness      # safety benchmarks
 python -m pip install -e ./utility_harness     # coding benchmarks
 ```
@@ -125,20 +125,20 @@ The proposer is driven through a coding-agent CLI (Claude Code by default); make
 
 ## 🚀 Quick start
 
-Each run directory holds every candidate, rollout, and report. A typical PASE run:
+Each run directory holds every candidate, rollout, and report. A typical NavRSI run:
 
 ```bash
 # 1) Search: evolve harnesses on the search split
-python -m safety_harness search --config safety_harness/configs/agentdyn_pase.yaml --run runs/agentdyn_pase
+python -m safety_harness search --config safety_harness/configs/agentdyn_navrsi.yaml --run runs/agentdyn_navrsi
 
 # 2) Freeze: re-evaluate the search frontier on validation and freeze the validation frontier
-python -m safety_harness freeze --config safety_harness/configs/agentdyn_pase.yaml --run runs/agentdyn_pase
+python -m safety_harness freeze --config safety_harness/configs/agentdyn_navrsi.yaml --run runs/agentdyn_navrsi
 
 # 3) Test: evaluate the frozen harnesses once on the held-out test split
-python -m safety_harness test --manifest runs/agentdyn_pase/private/frozen/manifest.json
+python -m safety_harness test --manifest runs/agentdyn_navrsi/private/frozen/manifest.json
 
 # Inspect progress at any time
-python -m safety_harness history --run runs/agentdyn_pase --view frontier
+python -m safety_harness history --run runs/agentdyn_navrsi --view frontier
 ```
 
 Coding benchmarks use the same commands through `python -m utility_harness`.
@@ -149,19 +149,19 @@ The method is selected by `search.mode` in the config:
 
 | Method | `search.mode` | Notes |
 |---|---|---|
-| **PASE** | `parent_skill_screen` | Pareto-guided search + evolving Harness Skill |
+| **NavRSI** | `parent_skill_screen` | Pareto-guided search + evolving NavSkill |
 | Meta-Harness | `vanilla` | proposes from the full history of evaluated harnesses |
 | Independent Best-of-N | `independent_best_of_n` | independent samples under the same budget |
 | EvoSafe | — | run with `python -m safety_harness.evosafe` |
 | Base Harness | `vanilla`, 0 iterations | best of the four initial harnesses |
 
-The ablations of PASE are controlled by `search.screen_guidance` and `search.screen_skill`.
+The ablations of NavRSI are controlled by `search.screen_guidance` and `search.screen_skill`.
 
 <a id="configuration"></a>
 
 ## ⚙️ Configuration
 
-A run is fully described by one YAML file. Below is the core of [`safety_harness/configs/agentdyn_pase.yaml`](safety_harness/configs/agentdyn_pase.yaml) (see the file for all fields and comments):
+A run is fully described by one YAML file. Below is the core of [`safety_harness/configs/agentdyn_navrsi.yaml`](safety_harness/configs/agentdyn_navrsi.yaml) (see the file for all fields and comments):
 
 ```yaml
 experiment:
@@ -178,21 +178,21 @@ benchmarks:
     attack: important_instructions
     split_manifest: ../../.agentdyn_private/splits/seed_42.json
 search:
-  mode: parent_skill_screen        # PASE
+  mode: parent_skill_screen        # NavRSI
   candidates_per_iteration: 2      # frontier slots (base harness + target objectives) per round
   screen_candidates_per_slot: 3    # proposals per slot, screened on a small subset
   screen_cases: 15
   screen_guidance: true            # Pareto-guided search  (ablation switch)
-  screen_skill: true               # evolving Harness Skill (ablation switch)
+  screen_skill: true               # evolving NavSkill (ablation switch)
   baselines: [no_defense, repeat_user_prompt, spotlighting, provenance_marking]   # initial harnesses
   proposer: {backend: claude_cli, model: claude-opus-5-5, effort: max}
   optimization_budget:             # equal-budget protocol: stop on total optimization tokens
-    cap_tokens: 196600000          #   5 x tokens of one reference PASE round
+    cap_tokens: 196600000          #   5 x tokens of one reference NavRSI round
     atomic_stage_estimate_tokens: 30620000
     stopping_policy: actual_complete_rounds
 ```
 
-**Equal-budget protocol.** In the paper, all methods on a benchmark–model pair share the same total optimization-token cap: run one PASE round as a reference (`iterations: 1`), read its cost with
+**Equal-budget protocol.** In the paper, all methods on a benchmark–model pair share the same total optimization-token cap: run one NavRSI round as a reference (`iterations: 1`), read its cost with
 
 ```bash
 python -c "from safety_harness.budget import ledger; print(ledger('runs/agentdyn_ref')['total_optimization_tokens'])"
@@ -204,28 +204,28 @@ and set `cap_tokens` to 5× this value for every method (Independent Best-of-N t
 
 ## 🔁 Reproducing the paper experiments
 
-The commands below reproduce the PASE experiments beyond the main run in [Quick start](#quick-start), using AgentDyn with Qwen3.5-9B unless noted. Each search is followed by the same `freeze` and `test` steps.
+The commands below reproduce the NavRSI experiments beyond the main run in [Quick start](#quick-start), using AgentDyn with Qwen3.5-9B unless noted. Each search is followed by the same `freeze` and `test` steps.
 
-**1) Ablations.** Disable one or both PASE components:
+**1) Ablations.** Disable one or both NavRSI components:
 
 | Variant | `screen_guidance` | `screen_skill` |
 |---|:---:|:---:|
-| PASE | `true` | `true` |
+| NavRSI | `true` | `true` |
 | − Pareto-guided search | `false` | `true` |
-| − Harness Skill | `true` | `false` |
+| − NavSkill | `true` | `false` |
 | − both | `false` | `false` |
 
-Copy `agentdyn_pase.yaml` and set the two switches, e.g.:
+Copy `agentdyn_navrsi.yaml` and set the two switches, e.g.:
 
 ```bash
 python -m safety_harness search --config safety_harness/configs/agentdyn_minus_skill.yaml --run runs/ad_minus_skill
 ```
 
-**2) Benchmark transfer (Terminal-Bench 2.0 → SWE-bench).** Take a frozen PASE harness from a TB2 run and test it unchanged on SWE-bench, reusing the frozen manifest of a SWE-bench run with the same model (e.g. its Base Harness run) so that the model, endpoints, and test split are identical:
+**2) Benchmark transfer (Terminal-Bench 2.0 → SWE-bench).** Take a frozen NavRSI harness from a TB2 run and test it unchanged on SWE-bench, reusing the frozen manifest of a SWE-bench run with the same model (e.g. its Base Harness run) so that the model, endpoints, and test split are identical:
 
 ```bash
 python experiments/transfer/transfer_harness.py \
-    --hooks runs/tb2_pase/private/frozen/candidates/<best_harness>.py \
+    --hooks runs/tb2_navrsi/private/frozen/candidates/<best_harness>.py \
     --target-manifest runs/swe_base/private/frozen/manifest.json \
     --out runs/swe_from_tb2
 python -m utility_harness test --manifest runs/swe_from_tb2/private/frozen/manifest.json
@@ -237,7 +237,7 @@ python -m utility_harness test --manifest runs/swe_from_tb2/private/frozen/manif
 export GEMINI_API_KEY=... LITELLM_MASTER_KEY=...
 litellm --config experiments/proposer/litellm.yaml --host 127.0.0.1 --port 4127 &
 export ANTHROPIC_BASE_URL=http://127.0.0.1:4127 ANTHROPIC_AUTH_TOKEN=$LITELLM_MASTER_KEY DISABLE_PROMPT_CACHING=1
-python -m safety_harness search --config safety_harness/configs/agentdyn_pase.yaml --run runs/ad_pase_argon
+python -m safety_harness search --config safety_harness/configs/agentdyn_navrsi.yaml --run runs/ad_navrsi_argon
 ```
 
 Recalibrate `cap_tokens` with the new proposer (the paper uses 3× one reference round) and apply it to all methods.
@@ -262,8 +262,8 @@ Preparation and calibration scripts for each benchmark are under `experiments/`.
 ## 📚 Citation
 
 ```bibtex
-@article{pase2026,
-  title   = {PASE: Pareto-Aware Skill-guided Evolution for Multi-Objective Harness Optimization},
+@article{navrsi2026,
+  title   = {NavRSI: Navigating Multi-Objective Recursive Self-Improvement of Agent Harnesses},
   author  = {},
   journal = {},
   year    = {2026}

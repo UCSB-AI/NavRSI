@@ -1,6 +1,6 @@
-> SCREEN 现已采用两个独立 proposer 会话：先更新累计 skill，再读取新 skill 生成候选。
+> SCREEN 现已采用两个独立 proposer 会话：先更新累计 NavSkill，再读取新 NavSkill 生成候选。
 > 输入输出、格式、错误分类、日志及恢复协议见 [SCREEN_PROPOSER_IO.md](SCREEN_PROPOSER_IO.md)。
-> 旧版“同一次调用同时生成 skill 和候选”的描述已失效。
+> 旧版“同一次调用同时生成 NavSkill 和候选”的描述已失效。
 
 # parent_skill_screen 当前实现
 
@@ -12,8 +12,8 @@
 1. 评估初始 baseline 的 search 集，或通过 `--baseline-run` 导入共同起点。
    使用固定的 baseline 归一化参考，优化 safety、utility、token 成本和工具调用成本。
 2. 每轮根据 search 历史选择父候选、slot 的 target 指标以及非 target 保持约束。
-3. 第一个 Claude proposer 会话依据历史 search/pilot 更新累计 skill，完成校验及保存；
-   第二个独立会话读取新 skill、guidance 和历史证据，生成每个 slot 的多个变体。
+3. 第一个 Claude proposer 会话依据历史 search/pilot 更新累计 NavSkill，完成校验及保存；
+   第二个独立会话读取新 NavSkill、guidance 和历史证据，生成每个 slot 的多个变体。
    `strategy.search.md` 每轮全文覆盖，旧经验须整合保留，逐轮快照另存。
    两阶段均不能读取 validation/test；本轮 pilot 尚未产生。
 4. 根据 seed 与轮次确定本轮 pilot 子集，父候选和所有变体均在同一子集评估。
@@ -75,7 +75,7 @@ search:
 
 ## 保存的证据
 
-- `strategy.search.md`：累计 skill，全文覆盖更新；逐轮版本保存在 `private/proposer_artifacts/iteration_XX_skill/`。
+- `strategy.search.md`：累计 NavSkill，全文覆盖更新；逐轮版本保存在 `private/proposer_artifacts/iteration_XX_skill/`。
 - `proposals/iteration_XX.json`：本轮所有生成变体的元数据。
 - `candidates/<名称>/hooks.py`：该 run 独立保存的生成代码，不写入公共候选目录；
   不同 mode/run 的同名变体不会冲突，同一 run 内已有代码不可覆盖。
@@ -85,5 +85,5 @@ search:
 - `candidates/<名称>/<benchmark>/`：完整 search 评估，包含保留的父候选和新 winner。
 - `iterations/XX.json`：本轮完成 checkpoint。
 
-pilot 证据（包含落选变体）供下一轮 proposer 读取。skill 在候选生成前的独立会话中更新，
+pilot 证据（包含落选变体）供下一轮 proposer 读取。NavSkill 在候选生成前的独立会话中更新，
 当前没有 pilot 后立即再调用 proposer 修改同一批变体的步骤。

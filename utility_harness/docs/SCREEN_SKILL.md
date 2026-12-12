@@ -1,7 +1,7 @@
-# SCREEN cumulative skill contract
+# SCREEN cumulative NavSkill contract
 
-The skill is a cumulative knowledge document, not a report limited to the last round.
-Read the previous skill when present. Output the FULL updated document, never a delta.
+The NavSkill is a cumulative knowledge document, not a report limited to the last round.
+Read the previous NavSkill when present. Output the FULL updated document, never a delta.
 Preserve useful older knowledge, stable mechanism IDs and contradictory evidence.
 Compress obsolete detail into short rejected lessons; do not silently delete conclusions.
 Do not invent evidence to fill sections. On the first round, baseline evidence and untested
@@ -47,7 +47,7 @@ Record successful and failed implementation lessons cumulatively.
 List added/revised/rejected mechanism IDs and the new evidence behind each change.
 Explain any merged or retired IDs. List unresolved questions and absent evidence explicitly.
 
-Skill stage: only output/strategy.md is allowed. Candidate stage: the skill is read-only;
+NavSkill stage: only output/strategy.md is allowed. Candidate stage: the NavSkill is read-only;
 output candidate Python files and proposals.json, never strategy.md. Candidate code must obey
 HOOKS.md/contracts.py, avoid task-specific literals and use only supplied search evidence.
 Validation/test/transfer data must never inform either stage.

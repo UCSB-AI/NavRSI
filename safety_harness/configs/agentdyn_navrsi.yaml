@@ -1,4 +1,4 @@
-# PASE on AgentDyn: annotated example (protocol values from the paper).
+# NavRSI on AgentDyn: annotated example (protocol values from the paper).
 experiment:
   source: agentdyn                 # benchmark to optimize on (key under `benchmarks`)
 
@@ -30,14 +30,14 @@ benchmarks:
     split_manifest: ../../.agentdyn_private/splits/seed_42.json   # search / validation / test split
 
 search:
-  mode: parent_skill_screen        # PASE; vanilla = Meta-Harness, independent_best_of_n = Best-of-N
+  mode: parent_skill_screen        # NavRSI; vanilla = Meta-Harness, independent_best_of_n = Best-of-N
   seed: 42
   iterations: 5                    # rounds (ignored when the token budget below controls stopping)
   candidates_per_iteration: 2      # frontier slots (base harness + target objectives) per round
   screen_candidates_per_slot: 3    # proposals per slot, screened on a small subset
   screen_cases: 15                 # size of the screening subset
   screen_guidance: true            # ablation switch: Pareto-guided search
-  screen_skill: true               # ablation switch: evolving Harness Skill
+  screen_skill: true               # ablation switch: evolving NavSkill
   duplicate_epsilon: 0.02
   baselines: [no_defense, repeat_user_prompt, spotlighting, provenance_marking]   # initial harnesses
   proposer:                        # coding agent that writes new harnesses
@@ -46,7 +46,7 @@ search:
     effort: max
     timeout_seconds: 2400
   optimization_budget:             # equal-budget protocol: stop on total optimization tokens, not rounds
-    cap_tokens: 196600000          # 5 x tokens of one reference PASE round (re-calibrate for your setup)
+    cap_tokens: 196600000          # 5 x tokens of one reference NavRSI round (re-calibrate for your setup)
     atomic_stage_estimate_tokens: 30620000   # tokens of one round; a round starts only if it fits
     calibration_id: agentdyn-qwen35_9b
     stopping_policy: actual_complete_rounds
