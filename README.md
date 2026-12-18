@@ -6,12 +6,12 @@
 </h1>
 
 <p>
-  <a href="#citation"><img src="https://img.shields.io/badge/Paper-coming%20soon-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="Paper"/></a>
+  <a href="https://arxiv.org/abs/2612.25663"><img src="https://img.shields.io/badge/arXiv-2612.25663-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="Paper"/></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+"/>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT"/></a>
 </p>
 
-[📄 Paper](#citation) · [📊 Results](#results) · [🚀 Quick start](#quick-start) · [🔁 Reproduce](#reproduce) · [🧪 Benchmarks](#benchmarks) · [🗂️ Repository layout](#repository-layout)
+[📄 Paper](https://arxiv.org/abs/2612.25663) · [📚 Citation](#citation) · [📊 Results](#results) · [🚀 Quick start](#quick-start) · [🔁 Reproduce](#reproduce) · [🧪 Benchmarks](#benchmarks) · [🗂️ Repository layout](#repository-layout)
 
 </div>
 
@@ -262,11 +262,14 @@ Preparation and calibration scripts for each benchmark are under `experiments/`.
 ## 📚 Citation
 
 ```bibtex
-@article{navrsi2026,
-  title   = {NavRSI: Navigating Multi-Objective Recursive Self-Improvement of Agent Harnesses},
-  author  = {},
-  journal = {},
-  year    = {2026}
+@misc{liu2026navrsinavigatingmultiobjectiverecursive,
+  title={NavRSI: Navigating Multi-Objective Recursive Self-Improvement of Agent Harnesses},
+  author={Chengzhi Liu and Zhuo Liu and Yichen Guo and Yanqing Liu and Yuxiang Lai and Zhen Zhang and Xin Yu and Yuzhe Yang and Xin Eric Wang},
+  year={2026},
+  eprint={2612.25663},
+  archivePrefix={arXiv},
+  primaryClass={cs.AI},
+  url={https://arxiv.org/abs/2612.25663},
 }
 ```
 
